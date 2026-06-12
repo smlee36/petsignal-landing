@@ -14,11 +14,17 @@ create table if not exists public.waitlist (
 -- RLS 켜고, 익명 사용자에게는 insert 만 허용 (조회/수정/삭제 불가 → anon key 노출돼도 안전)
 alter table public.waitlist enable row level security;
 
+-- insert 권한: 모든 역할(public)에 허용하되 insert 한정 (조회·수정·삭제 불가)
+-- 새 publishable key 역할 매핑 이슈를 피하려고 anon 대신 public 사용.
 drop policy if exists "anon can insert waitlist" on public.waitlist;
-create policy "anon can insert waitlist"
+drop policy if exists "anyone can insert waitlist" on public.waitlist;
+create policy "anyone can insert waitlist"
   on public.waitlist for insert
-  to anon
+  to public
   with check (true);
+
+-- 새 API 키 사용 시 역할에 테이블 insert 권한이 필요할 수 있어 명시적으로 부여
+grant insert on public.waitlist to anon, authenticated;
 
 -- (선택) 중복 이메일 1행만: 필요하면 주석 해제
 -- create unique index if not exists waitlist_email_uniq on public.waitlist (lower(email));

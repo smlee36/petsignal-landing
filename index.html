@@ -409,6 +409,20 @@
   const configured = !SUPABASE_URL.startsWith('REPLACE_') && !SUPABASE_ANON_KEY.startsWith('REPLACE_');
   const sb = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
+  // ── 채널별 퍼널 추적 (방문 → CTA 클릭 → 사인업) ──
+  const utm = new URLSearchParams(location.search).get('utm_source') || 'direct';
+  function track(event, label) {
+    if (!sb) { console.log('[track]', event, label); return; }
+    sb.from('landing_events').insert([{
+      event, label: label || null, utm_source: utm,
+      referrer: document.referrer || null,
+    }]).then(() => {}, () => {});
+  }
+  track('visit');
+  document.querySelectorAll('a[href="#signup"]').forEach((a) => {
+    a.addEventListener('click', () => track('cta_click', a.textContent.trim()));
+  });
+
   const form = document.getElementById('waitlist');
   const btn = form.querySelector('button[type="submit"]');
 
@@ -430,6 +444,7 @@
         source: new URLSearchParams(location.search).get('utm_source') || null
       }]);
       if (error) throw error;
+      track('signup', data.interested_plan || null);
       showSuccess();
     } catch (err) {
       console.error(err);
