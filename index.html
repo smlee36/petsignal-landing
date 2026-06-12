@@ -403,8 +403,8 @@
 
   // ── Supabase 설정: 아래 두 값을 실제 값으로 교체하면 수집이 켜집니다 ──
   // (둘 다 공개값. anon key 는 클라이언트 노출 전제 + 테이블 RLS insert-only 라 안전)
-  const SUPABASE_URL = 'REPLACE_SUPABASE_URL';
-  const SUPABASE_ANON_KEY = 'REPLACE_SUPABASE_ANON_KEY';
+  const SUPABASE_URL = 'https://qngwazhjlkoircjhhwtp.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_U8VVdiBEMoHDKDFf-_iXRg_VSRRY4t2';
 
   const configured = !SUPABASE_URL.startsWith('REPLACE_') && !SUPABASE_ANON_KEY.startsWith('REPLACE_');
   const sb = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
