@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>엄마 나 아퍼 — 반려견 이상 신호 기반 조기 개입</title>
+<meta name="description" content="병명을 맞추지 않습니다. 언어 이전의 '신호'를 읽습니다. 우리 아이가 평소와 달라진 순간을, 사람보다 먼저 알아챕니다." />
+<meta property="og:title" content="엄마 나 아퍼 — 반려견 이상 신호 기반 조기 개입" />
+<meta property="og:description" content="강아지가 '여기가 아파요'라고 말해주길 기다리지 마세요. 가장 미세한 변화를 가장 먼저 이해하는 AI." />
+<meta property="og:image" content="assets/hero_dog.jpg" />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<style>
+  :root {
+    --cream: #F4EFE1;
+    --cream-2: #EDE6D3;
+    --paper: #FBF8F0;
+    --coral: #C05E38;
+    --coral-d: #9B4426;
+    --coral-l: #F0CDBC;
+    --navy: #2F4254;
+    --navy-2: #3E556A;
+    --ink: #2B2A26;
+    --muted: #6E6A5F;
+    --line: #DAD2BE;
+    --ok: #2F8F6B;
+    --radius: 16px;
+    --shadow: 0 6px 28px rgba(47,66,84,.08);
+    --maxw: 1080px;
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--cream); color: var(--ink); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 22px; }
+  section { padding: 84px 0; }
+  h1, h2, h3 { line-height: 1.28; letter-spacing: -0.02em; color: var(--navy); font-weight: 800; }
+  h2 { font-size: clamp(24px, 4.4vw, 38px); }
+  p.lead { font-size: clamp(16px, 2.4vw, 19px); color: var(--muted); }
+  .coral { color: var(--coral); }
+  .eyebrow { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--coral); margin-bottom: 14px; }
+
+  /* nav */
+  nav { position: sticky; top: 0; z-index: 50; background: rgba(244,239,225,.82); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; color: var(--navy); font-size: 18px; letter-spacing: -.02em; }
+  .brand .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 4px var(--coral-l); }
+  .btn { display: inline-block; border: 0; cursor: pointer; font-family: inherit; font-weight: 700; border-radius: 999px; padding: 13px 24px; font-size: 15px; transition: transform .12s ease, background .2s ease; text-decoration: none; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary { background: var(--coral); color: #fff; box-shadow: 0 6px 18px rgba(192,94,56,.28); }
+  .btn-primary:hover { background: var(--coral-d); }
+  .btn-ghost { background: transparent; color: var(--navy); border: 1.5px solid var(--line); }
+  nav .btn { padding: 9px 18px; font-size: 14px; }
+
+  /* hero */
+  .hero { padding-top: 64px; padding-bottom: 56px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; }
+  .hero h1 { font-size: clamp(34px, 6.2vw, 60px); color: var(--navy); }
+  .hero h1 .sub { display: block; font-size: clamp(17px, 2.8vw, 24px); font-weight: 700; color: var(--coral); margin-top: 14px; letter-spacing: -.01em; }
+  .hero p { margin-top: 22px; font-size: clamp(16px, 2.3vw, 19px); color: var(--muted); max-width: 30ch; }
+  .hero .cta-row { margin-top: 30px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .hero .pills { margin-top: 26px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { font-size: 13px; font-weight: 600; color: var(--navy-2); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; }
+  .hero-img { position: relative; }
+  .hero-img img { width: 100%; border-radius: 22px; box-shadow: var(--shadow); display: block; }
+  .hero-img .ecg { margin-top: 16px; text-align: center; color: var(--coral); font-weight: 700; font-size: 14px; letter-spacing: .04em; opacity: .9; }
+
+  /* generic two-col */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 30px; }
+  .card.bad { border-color: #D9CFC0; }
+  .card.good { border-color: var(--coral-l); background: #FCF4EE; }
+  .card .tag { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .card.bad .tag { color: #8E8775; }
+  .card.good .tag { color: var(--coral); }
+  .card h3 { font-size: 19px; margin: 12px 0 8px; }
+  .card p { color: var(--muted); font-size: 15.5px; }
+  .center { text-align: center; }
+  .section-head { max-width: 760px; margin: 0 auto 44px; text-align: center; }
+  .section-head p { margin-top: 16px; }
+
+  .band { background: var(--navy); color: #EAF0F4; }
+  .band h2 { color: #fff; }
+  .band p { color: #C2D0DA; }
+  .band .quote { font-size: clamp(19px, 3vw, 27px); font-weight: 700; color: #fff; letter-spacing: -.01em; line-height: 1.5; }
+  .band .quote .coral { color: #F0A487; }
+
+  /* steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: s; }
+  .step { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 24px; position: relative; }
+  .step .n { width: 38px; height: 38px; border-radius: 50%; background: var(--coral); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 17px; margin-bottom: 16px; }
+  .step h3 { font-size: 18px; margin-bottom: 6px; }
+  .step p { color: var(--muted); font-size: 15px; }
+
+  /* areas */
+  .areas { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; }
+  .areas img { width: 100%; border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .arealist { display: flex; flex-direction: column; gap: 12px; }
+  .area { display: flex; align-items: center; gap: 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .area b { color: var(--navy); font-size: 16px; }
+  .area span { color: var(--muted); font-size: 14px; }
+  .stars { margin-left: auto; color: var(--coral); font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+  /* pricing */
+  .prices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
+  .price { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 30px 26px; display: flex; flex-direction: column; }
+  .price.feature { border: 2px solid var(--coral); box-shadow: 0 10px 30px rgba(192,94,56,.14); position: relative; }
+  .price.feature .ribbon { position: absolute; top: -13px; left: 26px; background: var(--coral); color: #fff; font-size: 12px; font-weight: 800; padding: 5px 12px; border-radius: 999px; letter-spacing: .04em; }
+  .price h3 { font-size: 18px; }
+  .price .amt { font-size: 32px; font-weight: 800; color: var(--navy); margin: 10px 0 4px; letter-spacing: -.02em; }
+  .price .amt small { font-size: 15px; font-weight: 600; color: var(--muted); }
+  .price ul { list-style: none; margin: 18px 0 24px; display: flex; flex-direction: column; gap: 10px; }
+  .price li { font-size: 14.5px; color: var(--ink); display: flex; gap: 9px; align-items: flex-start; }
+  .price li::before { content: "✓"; color: var(--coral); font-weight: 800; }
+  .price .btn { margin-top: auto; text-align: center; }
+  .price.feature .btn { background: var(--coral); color: #fff; }
+  .price .btn.lite { background: var(--cream-2); color: var(--navy); }
+
+  /* form */
+  .signup { background: linear-gradient(180deg, #FCF4EE 0%, var(--cream) 100%); border: 1px solid var(--coral-l); border-radius: 24px; padding: 44px; max-width: 720px; margin: 0 auto; }
+  .signup h2 { text-align: center; }
+  .signup .lead { text-align: center; margin: 14px auto 28px; max-width: 48ch; }
+  form .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 7px; }
+  input, select { width: 100%; font-family: inherit; font-size: 15.5px; padding: 13px 15px; border: 1.5px solid var(--line); border-radius: 11px; background: #fff; color: var(--ink); transition: border .15s; }
+  input:focus, select:focus { outline: none; border-color: var(--coral); }
+  .chips { display: flex; flex-wrap: wrap; gap: 9px; }
+  .chip { position: relative; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip label { display: block; margin: 0; padding: 9px 15px; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; color: var(--navy-2); font-weight: 600; font-size: 14px; cursor: pointer; transition: all .12s; }
+  .chip input:checked + label { background: var(--coral); border-color: var(--coral); color: #fff; }
+  form .btn-primary { width: 100%; padding: 16px; font-size: 16px; margin-top: 8px; }
+  .formnote { font-size: 12.5px; color: var(--muted); text-align: center; margin-top: 12px; }
+  .success { display: none; text-align: center; padding: 24px; }
+  .success.show { display: block; }
+  .success .ico { font-size: 44px; }
+  .success h3 { color: var(--coral); margin: 8px 0; }
+
+  /* closing */
+  .closing .wrap { display: grid; grid-template-columns: .85fr 1.15fr; gap: 44px; align-items: center; }
+  .closing img { width: 100%; border-radius: 22px; box-shadow: var(--shadow); }
+  .closing h2 { font-size: clamp(26px, 4.4vw, 40px); }
+  .closing .lead { margin-top: 18px; }
+
+  footer { background: var(--navy); color: #B9C6D1; padding: 40px 0; font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; align-items: center; }
+  footer .brand { color: #fff; }
+  footer a { color: #B9C6D1; text-decoration: none; }
+
+  .safety { display: flex; gap: 16px; align-items: flex-start; background: var(--paper); border: 1px dashed var(--coral-l); border-radius: var(--radius); padding: 24px 26px; max-width: 760px; margin: 28px auto 0; }
+  .safety .b { font-size: 22px; }
+  .safety p { font-size: 14.5px; color: var(--muted); }
+  .safety b { color: var(--navy); }
+
+  @media (max-width: 860px) {
+    section { padding: 60px 0; }
+    .hero .wrap, .areas, .closing .wrap { grid-template-columns: 1fr; gap: 30px; }
+    .hero-img { order: -1; }
+    .split, .steps, .prices { grid-template-columns: 1fr; }
+    form .grid2 { grid-template-columns: 1fr; }
+    .signup { padding: 30px 22px; }
+    .price.feature { order: -1; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span> 엄마 나 아퍼</div>
+    <a href="#signup" class="btn btn-primary">사전예약</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">From Body-Part Diagnosis to Signal Detection</span>
+      <h1>엄마 나 아퍼
+        <span class="sub">반려견 '이상 신호 기반' 조기 개입 플랫폼</span>
+      </h1>
+      <p>병명을 맞추지 않습니다. 언어 이전의 <b class="coral">'신호'</b>를 읽습니다.</p>
+      <div class="cta-row">
+        <a href="#signup" class="btn btn-primary">출시 알림 신청하기</a>
+        <a href="#how" class="btn btn-ghost">어떻게 작동하나요</a>
+      </div>
+      <div class="pills">
+        <span class="pill">🦴 관절·보행</span>
+        <span class="pill">🩹 피부·가려움</span>
+        <span class="pill">👂 귀</span>
+        <span class="pill">🍽 소화기</span>
+        <span class="pill">🦷 치과·구강</span>
+      </div>
+    </div>
+    <div class="hero-img">
+      <img src="assets/hero_dog.jpg" alt="카메라를 바라보는 골든리트리버" />
+      <div class="ecg">∿ 평소와 다른 순간을, 사람보다 먼저</div>
+    </div>
+  </div>
+</header>
+
+<!-- PROBLEM -->
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">The Problem</span>
+      <h2>병원에 도착해야 비로소 <span class="coral">'진단'</span>이 시작됩니다.</h2>
+      <p class="lead">그때는 이미 증상이 악화된 상태입니다. 아픔은 '부위'에서 시작되지만, 보호자는 '신호'만 볼 수 있습니다.</p>
+    </div>
+    <div class="split">
+      <div class="card bad">
+        <div class="tag">지금의 방식 · 너무 늦음</div>
+        <h3>증상이 보일 때 병원에 갑니다</h3>
+        <p>낑낑대고, 절뚝이고, 안 먹기 시작해야 알아챕니다. '확진'은 가능하지만, 이미 늦은 대응입니다.</p>
+      </div>
+      <div class="card good">
+        <div class="tag">우리의 방식 · 조기 개입</div>
+        <h3>집에서 '이상 신호'를 먼저 감지합니다</h3>
+        <p>이 아이가 평소와 달라졌고, 그 변화가 특정 신체 영역의 문제로 이어질 가능성을 먼저 알려드립니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSIGHT BAND -->
+<section class="band">
+  <div class="wrap center">
+    <p class="quote">"이 아이가 <span class="coral">평소와 달라졌고</span>, 이 변화는<br />특정 신체 영역의 문제로 이어질 가능성이 높습니다."</p>
+    <p class="lead" style="margin-top:22px; max-width:60ch; margin-inline:auto;">기존 펫테크는 '많이 뛰었다'는 알아도 '다리가 아프다'는 모릅니다. 우리는 활동량이 아니라 <b style="color:#F0A487">통증의 신호</b>에 집중합니다.</p>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">How It Works</span>
+      <h2>진단하지 않습니다. <span class="coral">변화를 감지</span>하고, 위험을 알립니다.</h2>
+      <p class="lead">우리 아이의 음성·행동·자세를 개인화된 기준선(Baseline)과 비교합니다.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <h3>기록</h3>
+        <p>하루 10초 체크인과 짧은 영상·소리. 우리 아이의 음성, 보행, 자세를 가볍게 남깁니다.</p>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <h3>평소를 학습</h3>
+        <p>2주간 '우리 아이만의 평소'를 배웁니다. 남의 강아지가 아니라, 이 아이의 기준선을 만듭니다.</p>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <h3>위험을 알림</h3>
+        <p>"최근 10일간 보행 이상 신호 증가. 근골격계 문제 가능성 상승. 검진 권장." — 부위별 위험도로.</p>
+      </div>
+    </div>
+
+    <div class="areas" style="margin-top:56px;">
+      <img src="assets/anatomy.jpg" alt="반려견 신체 부위별 신호 감지 지도" />
+      <div class="arealist">
+        <div class="area"><b>피부·가려움</b><span>긁기·핥기 신호</span><span class="stars">★★★★</span></div>
+        <div class="area"><b>귀 (외이염 등)</b><span>머리 흔들기 신호</span><span class="stars">★★★★</span></div>
+        <div class="area"><b>근골격계 (관절·보행)</b><span>보행 비대칭·회피</span><span class="stars">★★★★</span></div>
+        <div class="area"><b>소화기 (GI)</b><span>식욕·배변·자세</span><span class="stars">★★★</span></div>
+        <div class="area"><b>치과·구강</b><span>씹기·구취 변화</span><span class="stars">★★★</span></div>
+      </div>
+    </div>
+
+    <div class="safety">
+      <div class="b">🛡️</div>
+      <p><b>'진단'의 영역을 침범하지 않습니다.</b> 우리는 병명을 확정하지 않고, '올바른 개입 시점'을 안내합니다. 모든 안내는 변화 추적과 검진 권장 중심이며, 정기 검진을 대체하지 않습니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section style="background:var(--cream-2);">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Early Access</span>
+      <h2>사전예약하고 <span class="coral">먼저</span> 시작하세요.</h2>
+      <p class="lead">출시 시 사전예약자 한정 혜택을 드립니다. 관심 플랜을 알려주시면 우선 안내해 드려요.</p>
+    </div>
+    <div class="prices">
+      <div class="price">
+        <h3>베이직</h3>
+        <div class="amt">무료</div>
+        <ul>
+          <li>주간 '평소 vs 이번 주' 리포트</li>
+          <li>1마리 등록</li>
+          <li>기본 체크인 기록</li>
+        </ul>
+        <a href="#signup" class="btn lite">관심 있어요</a>
+      </div>
+      <div class="price feature">
+        <span class="ribbon">가장 인기</span>
+        <h3>스탠다드</h3>
+        <div class="amt">₩9,900<small> / 월</small></div>
+        <ul>
+          <li>매일 음성·행동·자세 신호 분석</li>
+          <li>부위별 위험도 + 검진 권장 알림</li>
+          <li>병원용 사전문진 리포트(PDF)</li>
+          <li>다견 등록</li>
+        </ul>
+        <a href="#signup" class="btn">이 가격이면 쓸래요</a>
+      </div>
+      <div class="price">
+        <h3>디바이스 번들</h3>
+        <div class="amt">₩19,900<small> / 월</small></div>
+        <ul>
+          <li>스탠다드 전체 +</li>
+          <li>24시간 웨어러블 신호(긁기·머리털기·수면)</li>
+          <li>가장 빠른 조기 감지</li>
+        </ul>
+        <a href="#signup" class="btn lite">출시 알림 받기</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SIGNUP -->
+<section id="signup">
+  <div class="wrap">
+    <div class="signup">
+      <div id="formView">
+        <h2>출시 알림 + 사전예약</h2>
+        <p class="lead">우리 아이를 가장 먼저 이해하는 AI를, 가장 먼저 만나보세요.</p>
+        <form id="waitlist" action="https://formspree.io/f/REPLACE_WITH_YOUR_ID" method="POST">
+          <div class="field">
+            <label for="email">이메일 *</label>
+            <input type="email" id="email" name="email" required placeholder="you@example.com" />
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="dogage">강아지 나이대</label>
+              <select id="dogage" name="dog_age">
+                <option value="">선택 안 함</option>
+                <option>1살 미만 (퍼피)</option>
+                <option>1~6살 (성견)</option>
+                <option>7살 이상 (노령견)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="plan">관심 플랜 (결제의향)</label>
+              <select id="plan" name="interested_plan">
+                <option value="">선택 안 함</option>
+                <option>무료 베이직</option>
+                <option>스탠다드 ₩9,900/월</option>
+                <option>디바이스 번들 ₩19,900/월</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>가장 걱정되는 부위 (복수 선택)</label>
+            <div class="chips">
+              <span class="chip"><input type="checkbox" id="c1" name="concern" value="피부" /><label for="c1">피부·가려움</label></span>
+              <span class="chip"><input type="checkbox" id="c2" name="concern" value="귀" /><label for="c2">귀</label></span>
+              <span class="chip"><input type="checkbox" id="c3" name="concern" value="관절" /><label for="c3">관절·보행</label></span>
+              <span class="chip"><input type="checkbox" id="c4" name="concern" value="소화기" /><label for="c4">소화기</label></span>
+              <span class="chip"><input type="checkbox" id="c5" name="concern" value="치과" /><label for="c5">치과·구강</label></span>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">사전예약 완료하기</button>
+          <p class="formnote">제출 시 출시 소식과 사전예약 혜택 안내에 동의합니다. 스팸은 보내지 않아요.</p>
+        </form>
+      </div>
+      <div class="success" id="successView">
+        <div class="ico">🐾</div>
+        <h3>사전예약이 완료됐어요!</h3>
+        <p class="lead">출시되면 가장 먼저 알려드릴게요. 우리 아이의 평소를, 우리가 먼저 배워둘게요.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSING -->
+<section class="closing" style="background:var(--cream-2);">
+  <div class="wrap">
+    <img src="assets/petting.jpg" alt="강아지를 쓰다듬는 손" />
+    <div>
+      <h2>강아지가 '여기가 아파요'라고<br />말해주길 기다리지 마세요.</h2>
+      <p class="lead">우리는 강아지가 '평소랑 같지 않아'라고 느끼는 순간을 인간보다 먼저 이해합니다. 그리고 그 이해가, 병원으로 가는 타이밍을 바꾸길 바랍니다.</p>
+      <div class="cta-row" style="margin-top:26px;">
+        <a href="#signup" class="btn btn-primary">출시 알림 신청하기</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span> 엄마 나 아퍼</div>
+    <div>© 2026 엄마 나 아퍼 · 가장 미세한 변화를 가장 먼저 이해하는 AI</div>
+  </div>
+</footer>
+
+<script>
+  // 걱정 부위 복수선택을 콤마 문자열로 합쳐 hidden 처리 + Formspree AJAX 제출
+  var form = document.getElementById('waitlist');
+  form.addEventListener('submit', function (e) {
+    var action = form.getAttribute('action');
+    // 아직 Formspree ID를 안 넣었으면: 데모 모드로 성공 화면만 표시
+    if (action.indexOf('REPLACE_WITH_YOUR_ID') !== -1) {
+      e.preventDefault();
+      showSuccess();
+      console.log('[데모 모드] Formspree ID 미설정 — 제출 데이터:', collect());
+      return;
+    }
+    e.preventDefault();
+    fetch(action, {
+      method: 'POST',
+      headers: { 'Accept': 'application/json' },
+      body: new FormData(form)
+    }).then(function (r) {
+      if (r.ok) showSuccess();
+      else alert('잠시 후 다시 시도해 주세요.');
+    }).catch(function () { alert('네트워크 오류가 발생했어요.'); });
+  });
+  function collect() {
+    var fd = new FormData(form), o = {}, concerns = [];
+    fd.forEach(function (v, k) { if (k === 'concern') concerns.push(v); else o[k] = v; });
+    o.concern = concerns.join(', ');
+    return o;
+  }
+  function showSuccess() {
+    document.getElementById('formView').style.display = 'none';
+    document.getElementById('successView').classList.add('show');
+    document.getElementById('successView').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+</script>
+</body>
+</html>
