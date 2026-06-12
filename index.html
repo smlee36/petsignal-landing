@@ -329,7 +329,7 @@
       <div id="formView">
         <h2>출시 알림 + 사전예약</h2>
         <p class="lead">우리 아이를 가장 먼저 이해하는 AI를, 가장 먼저 만나보세요.</p>
-        <form id="waitlist" action="https://formspree.io/f/REPLACE_WITH_YOUR_ID" method="POST">
+        <form id="waitlist">
           <div class="field">
             <label for="email">이메일 *</label>
             <input type="email" id="email" name="email" required placeholder="you@example.com" />
@@ -398,31 +398,49 @@
   </div>
 </footer>
 
-<script>
-  // 걱정 부위 복수선택을 콤마 문자열로 합쳐 hidden 처리 + Formspree AJAX 제출
-  var form = document.getElementById('waitlist');
-  form.addEventListener('submit', function (e) {
-    var action = form.getAttribute('action');
-    // 아직 Formspree ID를 안 넣었으면: 데모 모드로 성공 화면만 표시
-    if (action.indexOf('REPLACE_WITH_YOUR_ID') !== -1) {
-      e.preventDefault();
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  // ── Supabase 설정: 아래 두 값을 실제 값으로 교체하면 수집이 켜집니다 ──
+  // (둘 다 공개값. anon key 는 클라이언트 노출 전제 + 테이블 RLS insert-only 라 안전)
+  const SUPABASE_URL = 'REPLACE_SUPABASE_URL';
+  const SUPABASE_ANON_KEY = 'REPLACE_SUPABASE_ANON_KEY';
+
+  const configured = !SUPABASE_URL.startsWith('REPLACE_') && !SUPABASE_ANON_KEY.startsWith('REPLACE_');
+  const sb = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+  const form = document.getElementById('waitlist');
+  const btn = form.querySelector('button[type="submit"]');
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const data = collect();
+    if (!configured) {
+      console.log('[데모 모드] Supabase 미설정 — 제출 데이터:', data);
       showSuccess();
-      console.log('[데모 모드] Formspree ID 미설정 — 제출 데이터:', collect());
       return;
     }
-    e.preventDefault();
-    fetch(action, {
-      method: 'POST',
-      headers: { 'Accept': 'application/json' },
-      body: new FormData(form)
-    }).then(function (r) {
-      if (r.ok) showSuccess();
-      else alert('잠시 후 다시 시도해 주세요.');
-    }).catch(function () { alert('네트워크 오류가 발생했어요.'); });
+    btn.disabled = true; btn.textContent = '저장 중…';
+    try {
+      const { error } = await sb.from('waitlist').insert([{
+        email: data.email,
+        dog_age: data.dog_age || null,
+        interested_plan: data.interested_plan || null,
+        concern: data.concern || null,
+        source: new URLSearchParams(location.search).get('utm_source') || null
+      }]);
+      if (error) throw error;
+      showSuccess();
+    } catch (err) {
+      console.error(err);
+      alert('잠시 후 다시 시도해 주세요.');
+      btn.disabled = false; btn.textContent = '사전예약 완료하기';
+    }
   });
+
   function collect() {
-    var fd = new FormData(form), o = {}, concerns = [];
-    fd.forEach(function (v, k) { if (k === 'concern') concerns.push(v); else o[k] = v; });
+    const fd = new FormData(form), o = {}, concerns = [];
+    fd.forEach((v, k) => { if (k === 'concern') concerns.push(v); else o[k] = v; });
     o.concern = concerns.join(', ');
     return o;
   }

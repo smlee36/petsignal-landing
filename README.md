@@ -12,27 +12,22 @@ python3 -m http.server 4178 --directory landing
 # http://localhost:4178
 ```
 
-## 이메일/사전예약 수집 연결 (둘 중 하나)
+## 이메일/사전예약 수집 연결 (Supabase — 선택됨)
 
-현재 폼은 **데모 모드**다. `index.html`의 `action="https://formspree.io/f/REPLACE_WITH_YOUR_ID"`를 실제 값으로 바꾸면 작동한다.
+폼은 `@supabase/supabase-js`로 `waitlist` 테이블에 insert하도록 배선돼 있다. **2단계만 하면 켜진다:**
 
-### A) Formspree (가장 빠름, 무료 50건/월)
-1. formspree.io 가입 → New Form → 폼 endpoint 복사 (`https://formspree.io/f/abcdwxyz`)
-2. `index.html`에서 `REPLACE_WITH_YOUR_ID` 부분을 교체
-3. 끝. 제출이 메일로 오고 대시보드에 쌓인다. (email / dog_age / interested_plan / concern 필드 자동 수집)
+1. **테이블 생성** — Supabase 대시보드 → SQL Editor에 `supabase_setup.sql` 붙여넣고 Run.
+2. **키 입력** — `index.html` 상단 스크립트의
+   - `REPLACE_SUPABASE_URL` → 프로젝트 URL (`https://xxxx.supabase.co`)
+   - `REPLACE_SUPABASE_ANON_KEY` → anon(public) key
+   둘 다 **공개값**이며, 테이블 RLS가 insert-only라 노출돼도 안전(조회·수정·삭제 불가).
+3. 커밋·푸시 → GitHub Pages 자동 재배포.
+   ```bash
+   git add -A && git commit -m "wire supabase" && git push
+   ```
 
-### B) Supabase (이미 쓰는 스택, 데이터 소유)
-```sql
-create table waitlist (
-  id uuid default gen_random_uuid() primary key,
-  email text not null,
-  dog_age text, interested_plan text, concern text,
-  created_at timestamptz default now()
-);
-alter table waitlist enable row level security;
-create policy "anon insert" on waitlist for insert to anon with check (true);
-```
-그 후 폼 제출 핸들러를 `supabase.from('waitlist').insert(...)`로 교체 (anon key는 공개돼도 RLS insert-only라 안전).
+키 미입력 시에는 **데모 모드**로 동작(성공 화면만 표시, 콘솔에 데이터 로그).
+수집 필드: `email / dog_age / interested_plan / concern / source(utm_source)`.
 
 ## 배포 (Vercel, 정적)
 ```bash
